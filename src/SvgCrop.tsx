@@ -1,5 +1,6 @@
 import { useRef, useState, useEffect, useCallback } from 'react'
 import ToolLayout, { DownloadButton, RangeField, UploadZone } from './ToolLayout'
+import { asset } from './asset'
 
 // Storleken (i px) på den slutgiltiga beskurna SVG-filen
 const CROP_SIZE = 200
@@ -168,10 +169,10 @@ export default function SvgCrop() {
                 <div className="mg-field">
                     <span className="mg-field__label">Exempel på färdiga ikoner</span>
                     <div className="mg-app-thumbs">
-                        <img src="/valmyndigheten-preview.svg" alt="Exempel på ikon: Valmyndigheten" />
-                        <img src="/kth-preview.svg" alt="Exempel på ikon: KTH" />
-                        <img src="/ica-preview.svg" alt="Exempel på ikon: ICA" />
-                        <img src="/arbetsformedlingen-preview.svg" alt="Exempel på ikon: Arbetsförmedlingen" />
+                        <img src={asset('/valmyndigheten-preview.svg')} alt="Exempel på ikon: Valmyndigheten" />
+                        <img src={asset('/kth-preview.svg')} alt="Exempel på ikon: KTH" />
+                        <img src={asset('/ica-preview.svg')} alt="Exempel på ikon: ICA" />
+                        <img src={asset('/arbetsformedlingen-preview.svg')} alt="Exempel på ikon: Arbetsförmedlingen" />
                     </div>
                 </div>
             </>}

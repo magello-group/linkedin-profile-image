@@ -1,8 +1,9 @@
 import { useState, useRef, useEffect } from 'react'
 import ToolLayout, { DownloadButton, RangeField, TextField, UploadZone, readAsDataUrl } from './ToolLayout'
+import { asset } from './asset'
 
 // Define the font face
-const fontFace = new FontFace('KattuxAbc', 'url(/KattuxAbc-Regular.otf)')
+const fontFace = new FontFace('KattuxAbc', `url(${asset('/KattuxAbc-Regular.otf')})`)
 
 function App() {
   const [image, setImage] = useState<string | null>(null)
@@ -31,7 +32,7 @@ function App() {
     img.onload = () => {
       setBgImage(img)
     }
-    img.src = '/label-background.svg'
+    img.src = asset('/label-background.svg')
   }, [])
 
   useEffect(() => {

@@ -1,0 +1,63 @@
+name: GitHub Pages
+
+# Körs parallellt med "Linkedin profile image CI/CD" (Docker/Azure) och publicerar
+# samma app som statisk webbplats på GitHub Pages.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Bara en publicering åt gången. En pågående publicering avbryts inte.
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Bygg statisk webbplats
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      # Pages serverar projektet under /<repo-namn>/. Med en egen domän:
+      # sätt repo-variabeln PAGES_BASE_PATH till "/".
+      - name: Bygg
+        run: npm run build
+        env:
+          VITE_BASE: ${{ vars.PAGES_BASE_PATH || format('/{0}/', github.event.repository.name) }}
+
+      # Pages saknar fallback för en SPA. 404.html gör att direktlänkar och
+      # omladdning på t.ex. /svg-crop ändå laddar appen.
+      - name: Lägg till fallback för direktlänkar
+        run: cp dist/index.html dist/404.html
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist
+
+  deploy:
+    name: Publicera till GitHub Pages
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

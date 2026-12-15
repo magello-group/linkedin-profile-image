@@ -1,5 +1,6 @@
 import { useRef, useState, useEffect } from 'react'
 import ToolLayout, { DownloadButton, RangeField, UploadZone, readAsDataUrl } from './ToolLayout'
+import { asset } from './asset'
 
 
 const CANVAS_SIZE_WIDTH = 1920
@@ -27,7 +28,7 @@ function Powerpoint() {
     useEffect(() => {
         const img = new Image()
         img.onload = () => setSvgOverlay(img)
-        img.src = '/powerpoint.svg'
+        img.src = asset('/powerpoint.svg')
     }, [])
 
     // Draw everything

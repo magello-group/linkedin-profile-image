@@ -1,5 +1,6 @@
 import { useRef, useState, useEffect } from 'react'
 import ToolLayout, { DownloadButton, RangeField, UploadZone, readAsDataUrl } from './ToolLayout'
+import { asset } from './asset'
 
 const CANVAS_SIZE = 1080
 
@@ -143,7 +144,7 @@ export default function ProfileImage() {
                 </div>
                 <div>
                     <img
-                        src="/profile-image-outlines.png"
+                        src={asset('/profile-image-outlines.png')}
                         alt="Referensbild som visar hur profilbilden ska vara beskuren"
                     />
                 </div>

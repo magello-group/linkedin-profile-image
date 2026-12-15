@@ -1,12 +1,13 @@
 import { useId, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
+import { asset } from './asset'
 
 export function AppTopbar({ title }: { title?: string }) {
     return (
         <header className="mg-app-topbar">
             <div className="mg-wrap mg-app-topbar__inner">
                 <Link to="/" className="mg-app-topbar__logo" aria-label="Magello bildhantering, startsida">
-                    <img src="/logos/magello-magenta.svg" alt="Magello" />
+                    <img src={asset('/logos/magello-magenta.svg')} alt="Magello" />
                 </Link>
                 {title && <span className="mg-app-topbar__title">{title}</span>}
                 {title && <Link to="/" className="mg-app-topbar__back">Alla verktyg</Link>}

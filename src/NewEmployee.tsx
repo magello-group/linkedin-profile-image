@@ -1,5 +1,6 @@
 import { useRef, useState, useEffect } from 'react'
 import ToolLayout, { DownloadButton, RangeField, TextField, UploadZone, readAsDataUrl } from './ToolLayout'
+import { asset } from './asset'
 
 const CANVAS_SIZE = 1080
 // Texten som användaren skriver in ritas med Roboto Regular (samma typsnitt som
@@ -46,7 +47,7 @@ function NewEmployee() {
     useEffect(() => {
         const img = new Image()
         img.onload = () => setSvgOverlay(img)
-        img.src = '/linkedin-post-valkommen.svg'
+        img.src = asset('/linkedin-post-valkommen.svg')
     }, [])
 
     // Draw everything

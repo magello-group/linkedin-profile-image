@@ -1,7 +1,8 @@
 import { useRef, useState, useEffect } from 'react'
 import ToolLayout, { DownloadButton, RangeField, TextField, UploadZone, readAsDataUrl } from './ToolLayout'
+import { asset } from './asset'
 
-const fontFace = new FontFace('KattuxAbc', 'url(/KattuxAbc-Regular.otf)')
+const fontFace = new FontFace('KattuxAbc', `url(${asset('/KattuxAbc-Regular.otf')})`)
 
 const CANVAS_SIZE_WIDTH = 1584
 const CANVAS_SIZE_HEIGHT = 396
@@ -43,7 +44,7 @@ function LinkedinHeader() {
     useEffect(() => {
         const img = new Image()
         img.onload = () => setSvgOverlay(img)
-        img.src = '/linkedin-banner.svg'
+        img.src = asset('/linkedin-banner.svg')
     }, [])
 
     // Draw everything
