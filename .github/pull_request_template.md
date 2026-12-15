@@ -11,10 +11,9 @@
 
 ## Checklista:
 
-- [ ] Min kod följer stilguiden för detta projekt
-- [ ] Jag har kört `npm run lint` och `npm run type-check` lokalt
-- [ ] Jag har lagt till tester som bevisar att min fix/funktion fungerar
-- [ ] Alla tester passerar lokalt med mina ändringar
-- [ ] Jag har uppdaterat dokumentationen (README.md) om det behövs
+- [ ] Min kod följer reglerna i AGENTS.md och Magellos formspråk (design-guidelines-web.md)
+- [ ] Jag har kört `npm run build`, `npm run lint` och `npm run type-check` lokalt
+- [ ] Jag har provat de berörda verktygen i webbläsaren (ladda upp, justera, ladda ner)
+- [ ] Jag har uppdaterat AGENTS.md och README.md om det behövs
 - [ ] Mina ändringar genererar inga nya varningar
 - [ ] Jag har lagt till nödvändiga kommentarer i koden där det behövs

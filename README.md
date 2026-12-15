@@ -1,88 +1,79 @@
-# LinkedIn Profilbilds- och Inläggsgenerator
+# Magello bildhantering
 
-En webbapplikation som låter dig skapa professionella LinkedIn-bilder och inlägg med anpassad text och effekter. Perfekt för att skapa profilbilder, lägga till badge eller generera nyanställd-inlägg.
+Webbverktyg där Magellos medarbetare skapar bilder i Magellos formspråk: profilbilder, LinkedIn-banners och LinkedIn-inlägg, PowerPoint-bilder och logotyp-ikoner till CV:t.
 
-## Funktioner
+**Produktion:** https://linkedin-profile-image.magello.se
 
-- Tre verktyg i ett:
-  - **Profilbild**: Ladda upp, beskära och gör din bild svartvit med rosa skimmer. Ingen text eller badge.
-  - **Badge på profilbild**: Ladda upp bild, lägg till valfri text (eller välj bland förslag), positionera texten och ladda ner med badge.
-  - **LinkedIn - Nyanställd nyhetsbild**: Ladda upp valfri bild, lägg till namn/text, skala och flytta både bild och text, och ladda ner en färdig bild för LinkedIn-inlägg.
-- Justera textstorlek, position och färg där det är tillämpligt
-- Realtidsförhandsvisning av resultatet
-- Ladda ner den genererade bilden (med ikon på knappen)
-- Drag & drop-positionering av bild och/eller text
-- Responsiv och modern design
-- Ingen bilddata laddas upp till någon server – allt sker lokalt i din webbläsare
+All bildbehandling sker lokalt i webbläsaren. Ingen bild laddas upp till någon server.
+
+## Verktyg
+
+| Sökväg | Verktyg | Resultat |
+|---|---|---|
+| `/profile` | Ny profilbild, svartvit med rosa ton | PNG 1080×1080 |
+| `/linkedin-banner` | Personlig toppbanner för LinkedIn | PNG 1584×396 |
+| `/badge` | Text på profilbilden, t.ex. "Anställer!" | PNG 800×800 |
+| `/new-employee` | Bild till LinkedIn-inlägg för nyanställd | PNG 1080×1080 |
+| `/powerpoint` | Svartvit miljöbild med Magello-overlay | PNG 1920×1080 |
+| `/svg-crop` | Logotyp beskuren till ikon för uppdrag i CV:t | SVG 200×200 |
 
 ## Kom igång
 
-### Förutsättningar
+Kräver Node.js 24 (samma som Dockerfile och CI) och npm.
 
-- Node.js (version 14 eller högre)
-- npm eller yarn
-
-### Installation
-
-1. Klona repositoryt:
 ```bash
-git clone [repository-url]
+git clone https://github.com/magello-group/linkedin-profile-image.git
 cd linkedin-profile-image
-```
-
-2. Installera beroenden:
-```bash
-npm install
-# eller
-yarn install
-```
-
-3. Starta utvecklingsservern:
-```bash
+npm ci
 npm run dev
-# eller
-yarn dev
 ```
 
-Applikationen öppnas i din standardwebbläsare på `http://localhost:5173` (eller enligt Vite-konfiguration).
+Appen startar på http://localhost:5173.
 
-## Användning
+Det finns också en devcontainer i `.devcontainer/` för VS Code.
 
-1. Starta appen och välj ett av verktygen på startsidan:
-   - **Profilbild**: `/profile`
-   - **Badge på profilbild**: `/badge`
-   - **LinkedIn - Nyanställd nyhetsbild**: `/new-employee`
-2. Följ instruktionerna för respektive verktyg:
-   - Ladda upp bild
-   - Lägg till och justera text (om tillämpligt)
-   - Skala och flytta bild/text
-   - Förhandsgranska och ladda ner din bild
+### Skript
 
-## Deployment
+| Kommando | Vad det gör |
+|---|---|
+| `npm run dev` | Utvecklingsserver |
+| `npm run build` | Typkontroll och produktionsbygge till `dist/` |
+| `npm run preview` | Servera `dist/` lokalt |
+| `npm run type-check` | Bara typkontroll |
+| `npm run lint` | ESLint |
 
-Applikationen är konfigurerad för automatisk deployment till Azure Static Web Apps. Varje push till main-branchen triggar en ny deployment.
+Det finns inga automatiska tester. Prova verktyget i webbläsaren efter en ändring.
 
-### Deployment Process
+## Jobba vidare med Claude eller en annan AI-agent
 
-1. Skapa en Azure Static Web App i Azure Portal
-2. Lägg till följande hemlighet i GitHub repository:
-   - `AZURE_STATIC_WEB_APPS_API_TOKEN`: Din Azure Static Web Apps API-token
-3. Pusha till main-branchen för att trigga deployment
+[`AGENTS.md`](AGENTS.md) beskriver struktur, regler, CI/CD och kända avvikelser. Claude Code läser den via [`CLAUDE.md`](CLAUDE.md), och andra agenter läser `AGENTS.md` direkt. Uppdatera `AGENTS.md` när du lägger till ett verktyg eller ändrar hur något fungerar.
 
-## Använda teknologier
+Bra sätt att börja en session:
 
-- React
-- TypeScript
-- HTML5 Canvas
-- CSS3
-- Azure Static Web Apps
-- GitHub Actions
-- Vite
+- "Läs AGENTS.md och lägg till ett nytt verktyg som …"
+- "Kör npm audit och åtgärda det som CI klagar på."
+- "Styla om /badge enligt design-guidelines-web.md."
 
-## Licens
+## Teknik
 
-Detta projekt är licensierat under MIT-licensen - se LICENSE-filen för detaljer.
+React 19, TypeScript, Vite och React Router. Bilderna ritas med HTML5 Canvas. Utseendet kommer från Magellos designbibliotek (`public/magello/`), som är kopierat från GitHub-repot `magello-group/design-guidelines`. Riktlinjerna finns i [`design-guidelines-web.md`](design-guidelines-web.md).
 
-## Bidra
+## Driftsättning
 
-Bidrag är välkomna! Tveka inte att skicka in en Pull Request.
+Varje push till `main` går ut i produktion automatiskt:
+
+- **Azure (produktion):** `build-and-deploy.yml` bygger en Docker-avbildning (Node bygger, nginx serverar), pushar den till Azure Container Registry och driftsätter en Azure Container App med `infrastructure/main.bicep`.
+- **GitHub Pages:** `github-pages.yml` publicerar samma app som statisk webbplats.
+
+Pull requests kontrolleras av `pull-request.yml` (bygge och Bicep-lint) och `security.yml` (npm audit och CodeQL, även varje måndag). Dependabot föreslår uppdateringar varje vecka.
+
+Bygga och köra produktionsavbildningen lokalt:
+
+```bash
+docker build -t linkedin-profile-image .
+docker run --rm -p 8080:80 linkedin-profile-image
+```
+
+## Ägarskap
+
+Taggen `owner` i `infrastructure/main.bicep` anger vem som äger Azure-resurserna. Byt den när någon annan tar över förvaltningen.
