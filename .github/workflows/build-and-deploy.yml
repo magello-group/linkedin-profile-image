@@ -4,6 +4,14 @@ on:
   push:
     branches:
       - main
+  # Startas av dependabot-auto-merge.yml efter en automatisk merge. En merge som
+  # görs med GITHUB_TOKEN skapar inget push-event som startar workflows.
+  workflow_dispatch:
+
+# Bara en driftsättning åt gången.
+concurrency:
+  group: deploy-prod
+  cancel-in-progress: false
 
 jobs:
   build:
@@ -16,15 +24,15 @@ jobs:
       id-token: write
 
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v7
         with:
           submodules: true
 
       - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
+        uses: docker/setup-buildx-action@v4
 
       - name: Login via Azure CLI
-        uses: azure/login@v2
+        uses: azure/login@v3
         with:
           client-id: ${{ secrets.AZURE_AUTH_CLIENT_ID }}
           subscription-id: ${{ secrets.AZURE_AUTH_SUBSCRIPTION_ID }}
@@ -39,7 +47,7 @@ jobs:
         run: echo "VERSION=${GITHUB_SHA::7}" >> $GITHUB_OUTPUT
 
       - name: Build and push
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7
         with:
           push: true
           tags: ${{ secrets.AZURE_CONTAINER_REGISTRY }}/linkedin-profile-image:${{ steps.get_version.outputs.VERSION }}
@@ -62,7 +70,7 @@ jobs:
       - build
 
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
 
       - name: Get version from github ref
         id: get_version
@@ -73,7 +81,7 @@ jobs:
         run: echo "committer=$(git log -1 --pretty=format:'%ae')" >> $GITHUB_OUTPUT
 
       - name: Login via Azure CLI
-        uses: azure/login@v2
+        uses: azure/login@v3
         with:
           client-id: ${{ secrets.AZURE_AUTH_CLIENT_ID }}
           subscription-id: ${{ secrets.AZURE_AUTH_SUBSCRIPTION_ID }}

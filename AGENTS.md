@@ -64,20 +64,28 @@ Den svartvita, rosa behandlingen (ProfileImage och Powerpoint) görs i två steg
 - **Designbiblioteket** i `public/magello/` och `design-guidelines-web.md` är kopior från GitHub-repot `magello-group/design-guidelines`. Ändra dem inte här. Behövs en ändring, gör den i design-guidelines och kopiera sedan in de nya filerna oförändrade.
 - **Säkerhetshuvuden:** `nginx.conf` sätter en strikt Content-Security-Policy. Laddar du något från en ny extern domän (typsnitt, skript, bilder) måste CSP:n uppdateras, annars blockeras det i produktion men fungerar lokalt. Inline-skript är inte tillåtna.
 - **Beroenden:** håll `npm audit --audit-level=high` grönt. Prova `npm audit fix` först. Kör inte `npm audit fix --force` utan att fråga, eftersom den kan byta major-version. Committa alltid `package-lock.json` tillsammans med `package.json`.
+- **TypeScript stannar på 6.0** tills `typescript-eslint` stöder TypeScript 7 (det kräver i dag `<6.1`). Dependabots PR för TypeScript 7 fallerar därför i `npm ci` och blir liggande. Det är väntat.
 - **Typsnittet KattuxAbc** laddas med `FontFace` i komponenterna och ritas på canvas först när det har laddats (`fontLoaded`). Glöm inte den kontrollen om du ritar text med det.
 
 ## CI/CD (`.github/workflows/`)
 
 | Workflow | När | Vad |
 |---|---|---|
-| `pull-request.yml` | PR mot `main` | Bygger Docker-steget `builder` (alltså `npm ci` och `npm run build`), lintar och bygger Bicep |
+| `pull-request.yml` | PR mot `main` | Bygger Docker-steget `builder` (alltså `npm ci` och `npm run build`). Lintar och bygger Bicep, utom i Dependabot-PR:er som saknar Azure-hemligheterna |
 | `security.yml` | PR, push till `main`, måndagar 06:00 UTC | `npm audit --audit-level=high` och CodeQL |
-| `build-and-deploy.yml` | Push till `main` | Bygger Docker-avbildningen, pushar till Azure Container Registry och driftsätter `infrastructure/main.bicep` till prod |
+| `build-and-deploy.yml` | Push till `main`, manuellt | Bygger Docker-avbildningen, pushar till Azure Container Registry och driftsätter `infrastructure/main.bicep` till prod |
 | `github-pages.yml` | Push till `main`, manuellt | Bygger med `VITE_BASE` och publicerar samma app på GitHub Pages |
+| `dependabot-auto-merge.yml` | Vardagar 07:00 UTC, manuellt | Mergar alla Dependabot-PR:er med gröna kontroller och startar sedan de två driftsättningarna |
 
 Push till `main` går direkt till produktion. Bygget kräver hemligheterna `AZURE_AUTH_CLIENT_ID`, `AZURE_AUTH_SUBSCRIPTION_ID`, `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID` och `AZURE_CONTAINER_REGISTRY` i GitHub-miljön `Production`. Bicep-modulen hämtas från `crmagello.azurecr.io`.
 
-Dependabot (`.github/dependabot.yml`) öppnar PR:er varje vecka för npm, GitHub Actions och Docker.
+Dependabot (`.github/dependabot.yml`) öppnar PR:er varje vecka för npm, GitHub Actions och Docker. **De mergas och driftsätts automatiskt** av `dependabot-auto-merge.yml` när bygget, npm audit och CodeQL är gröna. Det finns inga tester, så en uppdatering som bygger men ändrar beteendet i ett verktyg går ut i produktion. Kontrollera sajten efter större uppdateringar.
+
+Detaljer om auto-merge:
+- En merge med `GITHUB_TOKEN` startar inga push-workflows, så auto-merge startar `build-and-deploy.yml` och `github-pages.yml` med `workflow_dispatch`.
+- `GITHUB_TOKEN` får inte merga ändringar i `.github/workflows/`. PR:en med GitHub Actions-uppdateringar mergas bara om repo-hemligheten `AUTO_MERGE_TOKEN` finns (en token med behörigheten `workflow`). Annars får den mergas för hand.
+- PR:er med konflikter hoppas över. Dependabot gör rebase och nästa körning tar dem.
+- Stäng av automatiken genom att inaktivera workflowet under Actions i GitHub.
 
 `staticwebapp.config.json` hör till en tidigare driftsättning på Azure Static Web Apps och används inte av något workflow.
 

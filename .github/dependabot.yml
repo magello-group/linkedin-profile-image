@@ -13,6 +13,11 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    groups:
+      # Alla actions i en PR. Den måste mergas med AUTO_MERGE_TOKEN eller för hand,
+      # se dependabot-auto-merge.yml.
+      actions:
+        patterns: ['*']
 
   - package-ecosystem: docker
     directory: /

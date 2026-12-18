@@ -19,7 +19,7 @@ All bildbehandling sker lokalt i webbläsaren. Ingen bild laddas upp till någon
 
 ## Kom igång
 
-Kräver Node.js 24 (samma som Dockerfile och CI) och npm.
+Kräver Node.js 26 (samma som Dockerfile och CI) och npm.
 
 ```bash
 git clone https://github.com/magello-group/linkedin-profile-image.git
@@ -65,7 +65,7 @@ Varje push till `main` går ut i produktion automatiskt:
 - **Azure (produktion):** `build-and-deploy.yml` bygger en Docker-avbildning (Node bygger, nginx serverar), pushar den till Azure Container Registry och driftsätter en Azure Container App med `infrastructure/main.bicep`.
 - **GitHub Pages:** `github-pages.yml` publicerar samma app som statisk webbplats.
 
-Pull requests kontrolleras av `pull-request.yml` (bygge och Bicep-lint) och `security.yml` (npm audit och CodeQL, även varje måndag). Dependabot föreslår uppdateringar varje vecka.
+Pull requests kontrolleras av `pull-request.yml` (bygge och Bicep-lint) och `security.yml` (npm audit och CodeQL, även varje måndag). Dependabot föreslår uppdateringar varje vecka, och `dependabot-auto-merge.yml` mergar och driftsätter dem automatiskt på vardagsmorgnar när kontrollerna är gröna. Se AGENTS.md.
 
 Bygga och köra produktionsavbildningen lokalt:
 

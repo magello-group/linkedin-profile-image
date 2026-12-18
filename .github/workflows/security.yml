@@ -18,11 +18,11 @@ jobs:
     name: Beroenden (npm audit)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v5
+      - uses: actions/setup-node@v7
         with:
-          node-version: 24
+          node-version: 26
 
       # npm audit läser package-lock.json, ingen installation behövs.
       # Bygget stoppas vid höga och kritiska sårbarheter i alla beroenden.
@@ -41,7 +41,7 @@ jobs:
       matrix:
         language: [javascript-typescript, actions]
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
 
       - uses: github/codeql-action/init@v4
         with:

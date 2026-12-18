@@ -1,0 +1,76 @@
+name: Dependabot auto-merge
+
+# Mergar alla öppna Dependabot-PR:er vars kontroller är gröna och driftsätter sedan.
+#
+# Körs på schema i stället för på varje PR, av två skäl:
+# - Ett workflow som startas av Dependabot får inte repots Azure-hemligheter.
+# - En merge som görs med GITHUB_TOKEN skapar inget push-event, så
+#   build-and-deploy.yml och github-pages.yml startas här med workflow_dispatch.
+#
+# PR:er som ändrar filer under .github/workflows (uppdateringar av GitHub Actions)
+# kan GITHUB_TOKEN inte merga. Lägg en personlig token med behörigheten
+# "workflow" (eller en GitHub App-token) i repo-hemligheten AUTO_MERGE_TOKEN så
+# mergas även de. Med den tokenen startar mergen driftsättningen av sig själv.
+
+on:
+  schedule:
+    # Vardagar 07:00 UTC (08:00 eller 09:00 svensk tid). Dependabot letar
+    # uppdateringar på måndagar.
+    - cron: '0 7 * * 1-5'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+  actions: write
+
+concurrency:
+  group: dependabot-auto-merge
+  cancel-in-progress: false
+
+jobs:
+  merge:
+    name: Merga gröna Dependabot-PR:er
+    runs-on: ubuntu-latest
+    env:
+      GH_REPO: ${{ github.repository }}
+      GH_TOKEN: ${{ secrets.AUTO_MERGE_TOKEN || secrets.GITHUB_TOKEN }}
+      HAS_OWN_TOKEN: ${{ secrets.AUTO_MERGE_TOKEN != '' }}
+    steps:
+      - name: Merga
+        id: merge
+        run: |
+          merged=0
+          for pr in $(gh pr list --author app/dependabot --state open --json number --jq '.[].number'); do
+            title=$(gh pr view "$pr" --json title --jq .title)
+
+            # 0 = alla kontroller klara och godkända, 1 = något fel, 8 = pågår.
+            if gh pr checks "$pr" > /dev/null 2>&1; then
+              :
+            else
+              echo "#$pr väntar: kontrollerna är inte gröna ($title)"
+              continue
+            fi
+
+            mergeable=$(gh pr view "$pr" --json mergeable --jq .mergeable)
+            if [ "$mergeable" != "MERGEABLE" ]; then
+              echo "#$pr väntar: $mergeable, Dependabot gör rebase ($title)"
+              continue
+            fi
+
+            if gh pr merge "$pr" --squash --delete-branch; then
+              echo "#$pr mergad ($title)"
+              merged=$((merged + 1))
+            else
+              echo "::warning::#$pr kunde inte mergas ($title). Ändrar den workflow-filer krävs AUTO_MERGE_TOKEN eller en manuell merge."
+            fi
+          done
+          echo "merged=$merged" >> "$GITHUB_OUTPUT"
+
+      - name: Driftsätt
+        if: steps.merge.outputs.merged != '0' && env.HAS_OWN_TOKEN != 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh workflow run build-and-deploy.yml --ref main
+          gh workflow run github-pages.yml --ref main

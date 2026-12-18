@@ -4,9 +4,33 @@ on:
   pull_request:
     branches: [main]
 
+permissions:
+  contents: read
+
 jobs:
-  build:
+  app:
+    name: Bygg appen (Docker)
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
+      # Bygger bara builder-steget i Dockerfile, alltså npm ci och npm run build.
+      - name: Build builder stage only (no image)
+        uses: docker/build-push-action@v7
+        with:
+          push: false
+          target: builder
+          outputs: type=local,dest=./build-output
+
+  bicep:
     name: Lint and build Bicep scripts
+    # Dependabot-PR:er får inte repots Azure-hemligheter och rör aldrig Bicep-filerna,
+    # så jobbet hoppas över för dem. Ett överhoppat jobb räknas som godkänt.
+    if: github.actor != 'dependabot[bot]'
 
     environment: Production
     runs-on: ubuntu-latest
@@ -15,20 +39,10 @@ jobs:
       id-token: write
 
     steps:
-      - uses: actions/checkout@v3
-
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
-
-      - name: Build builder stage only (no image)
-        uses: docker/build-push-action@v6
-        with:
-          push: false
-          target: builder
-          outputs: type=local,dest=./build-output
+      - uses: actions/checkout@v7
 
       - name: Login via Azure CLI
-        uses: azure/login@v2
+        uses: azure/login@v3
         with:
           client-id: ${{ secrets.AZURE_AUTH_CLIENT_ID }}
           subscription-id: ${{ secrets.AZURE_AUTH_SUBSCRIPTION_ID }}
